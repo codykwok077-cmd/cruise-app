@@ -49,6 +49,34 @@ server. For a big event:
 - Name tags on other drivers hide when the map is zoomed out, so a large convoy stays readable.
 - Do a test run with a handful of people first.
 
+## Accounts, saved routes and Discover
+
+People can create an account with an email and password (**Profile > Sign in or create account**).
+
+- **Sign-in**: passwords are never stored. The server keeps a salted scrypt hash, signs people in with a
+  secure cookie (HttpOnly, SameSite, Secure over https), limits repeated wrong passwords, and lets people
+  delete their account (and everything they saved) themselves.
+- **My routes** (home screen): save a route from a cruise (**Save to my routes**), or you're asked when you
+  finish driving one. Name it, rename it, delete it, and use it to start a new cruise on any phone. A saved
+  route is the route you planned and drove, not a GPS recording of your drive.
+- **Public routes**: tick "Public" and people near the route's start can find it. A route's popularity is how
+  many different signed-in drivers have used it.
+- **Discover** (home screen): search an area (or tap **Near me**) to see cruises starting nearby and the most
+  used public routes around that place, within 10 to 250 km.
+- **List a cruise**: the organiser (signed in) ticks "List this cruise" in the Share tab. Anyone nearby can then
+  see its name, start area, date and meet time and join it with the code, so only list cruises you're happy
+  for anyone to join. Up to 3 listed cruises per account at a time.
+- Limits: 30 saved routes and 15 public routes per account.
+
+**Keeping accounts between updates**: accounts and routes are saved in the file named by the `DB_FILE`
+setting. If it isn't set, they live in memory and are wiped whenever the server restarts or updates (the
+sign-up screen warns about this). On a host with a persistent disk, attach the disk (for example at `/data`)
+and set `DB_FILE=/data/cruise-db.json`. Free hosting plans usually don't have a persistent disk.
+
+Not included yet: email verification and "forgot password" emails (these need an email-sending service).
+Because you're holding people's emails, tell them what you keep and add a short privacy note to wherever you
+share the app.
+
 ## Install on a phone
 
 Open the site, then:

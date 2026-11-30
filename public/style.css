@@ -224,3 +224,36 @@ textarea:focus{border-color:var(--accent)}
 .cpop .ccar:empty,.cpop small:empty{display:none}
 .cpop small{color:#6a7280;font-size:12px}
 .cdot{cursor:pointer}
+
+/* accounts, home tabs, discover */
+.ptabs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px}
+.ptabs button{flex:1;height:40px;border-radius:10px;font-weight:600;font-size:14px;color:var(--muted)}
+.ptabs button.on{background:var(--ink);color:var(--surface)}
+.hpanel{display:flex;flex-direction:column;gap:16px}
+.hpanel[hidden]{display:none}
+.pftext .acct{font-size:12px}
+.sub.left{text-align:left;margin:0}
+.sub.warn{color:var(--warn)}
+.seg2{display:flex;gap:4px;background:var(--bg);border-radius:12px;padding:4px}
+.seg2 button{flex:1;height:38px;border-radius:9px;font-weight:600;font-size:14px;color:var(--muted)}
+.seg2 button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(16,24,40,.15)}
+.acctbox{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.acctbox .btnrow{margin-top:0}
+.outline.danger,.outline.sm.danger{color:#d92d20;border-color:rgba(217,45,32,.35)}
+.chk{display:flex;flex-direction:row;align-items:flex-start;gap:10px;color:var(--ink);font-size:14px;font-weight:500;line-height:1.4}
+input[type=checkbox]{width:20px;height:20px;min-width:20px;flex:none;margin:1px 0 0;padding:0;accent-color:var(--accent)}
+.rrow{border-top:1px solid var(--line);padding:12px 0;display:flex;flex-direction:column;gap:8px}
+.rrow:first-of-type{border-top:0}
+.rrow input:not([type=checkbox]){height:40px;font-weight:600}
+.rrow small{color:var(--muted);font-size:12px}
+.rrow .btnrow{margin-top:0}
+.primary.sm{height:40px;font-size:14px;border-radius:12px}
+.outline.sm{height:40px;margin-top:0}
+.searchbox.flush{padding:0}
+.drow{display:flex;gap:8px}
+.drow .outline{width:auto;flex:none;margin-top:0;padding:0 18px}
+select{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:0 12px;font:inherit;font-size:15px;flex:1;min-width:0}
+.listbox{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+#dResults .item{border-top:1px solid var(--line)}
+#dResults .secthead + .item{border-top:0}
+#dResults .secthead{margin-top:6px}

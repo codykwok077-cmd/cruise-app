@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.css">
-<link rel="stylesheet" href="/style.css?v=10">
+<link rel="stylesheet" href="/style.css?v=11">
 </head>
 <body>
 <div id="app">
@@ -24,23 +24,33 @@
       <h1>Cruise</h1>
     </div>
     <p class="tag">Draw the route, share a link, and watch every car live. Add stops along the way.</p>
-    <button id="profileCard" class="pcard" type="button" aria-label="Edit your profile">
-      <span id="pfAvatar" class="avatar">?</span>
-      <span class="pftext"><b id="pfName">Add your name</b><small id="pfCar">Add your car</small></span>
-      <span class="pfedit">Edit</span>
-    </button>
-    <div class="card">
-      <label>Cruise name<input id="cname" maxlength="40" placeholder="Sunday coast run"></label>
-      <button id="startBtn" class="primary">Start a cruise</button>
+    <div id="homeTabs" class="ptabs">
+      <button data-ht="Start" class="on">Start</button>
+      <button data-ht="Routes">My routes</button>
+      <button data-ht="Discover">Discover</button>
     </div>
-    <div class="divider"><span>or join one</span></div>
-    <div class="card row">
-      <input id="joinCode" maxlength="8" placeholder="CODE" autocomplete="off" autocapitalize="characters">
-      <button id="joinBtn" class="ghost">Join</button>
-    </div>
-    <div id="recentBox" class="card" hidden></div>
     <p id="homeMsg" class="msg"></p>
-    <p class="ver">Version 10</p>
+
+    <div id="hStart" class="hpanel">
+      <button id="profileCard" class="pcard" type="button" aria-label="Edit your profile">
+        <span id="pfAvatar" class="avatar">?</span>
+        <span class="pftext"><b id="pfName">Add your name</b><small id="pfCar">Add your car</small><small id="pfAcct" class="acct">Not signed in</small></span>
+        <span class="pfedit">Edit</span>
+      </button>
+      <div class="card">
+        <label>Cruise name<input id="cname" maxlength="40" placeholder="Sunday coast run"></label>
+        <button id="startBtn" class="primary">Start a cruise</button>
+      </div>
+      <div class="divider"><span>or join one</span></div>
+      <div class="card row">
+        <input id="joinCode" maxlength="8" placeholder="CODE" autocomplete="off" autocapitalize="characters">
+        <button id="joinBtn" class="ghost">Join</button>
+      </div>
+      <div id="recentBox" class="card" hidden></div>
+    </div>
+    <div id="hRoutes" class="hpanel" hidden></div>
+    <div id="hDiscover" class="hpanel" hidden></div>
+    <p class="ver">Version 11</p>
   </section>
 
   <section id="cruise" class="screen" hidden>
@@ -141,8 +151,35 @@
       <label>Your car<input id="pfCarIn" maxlength="40" placeholder="e.g. 2019 Subaru WRX" autocomplete="off"></label>
       <label>Marker colour</label>
       <div id="pfColors" class="swatches"></div>
-      <p class="sub">Saved on this phone. Your name and car are shown to people in any cruise you join.</p>
+      <p class="sub">Your name and car are shown to people in any cruise you join. They’re saved on this phone, and on your account if you’re signed in.</p>
+      <div id="pfAccount" class="acctbox"></div>
       <button id="pfDone" class="primary">Done</button>
+    </div>
+  </div>
+
+  <div id="authModal" class="modal" hidden>
+    <form id="authForm" class="mbox" role="dialog" aria-label="Sign in" novalidate>
+      <h2 id="authTitle">Sign in</h2>
+      <div class="seg2"><button id="authTabIn" type="button" class="on">Sign in</button><button id="authTabUp" type="button">Create account</button></div>
+      <label id="authNameRow" hidden>Your name<input id="authName" maxlength="20" autocomplete="nickname"></label>
+      <label>Email<input id="authEmail" type="email" autocomplete="email" inputmode="email" autocapitalize="none" autocorrect="off" maxlength="254"></label>
+      <label>Password<input id="authPass" type="password" autocomplete="current-password" maxlength="128"></label>
+      <p id="authMsg" class="msg"></p>
+      <p id="authWarn" class="sub warn" hidden>Heads up: accounts on this server aren’t saved permanently yet, so they may be wiped when the app updates.</p>
+      <button id="authGo" class="primary" type="submit">Sign in</button>
+      <button id="authCancel" class="outline" type="button">Not now</button>
+      <p class="sub">We store your email and a scrambled (hashed) password so you can sign in. Passwords need 8 or more characters. There’s no password reset yet, so keep it somewhere safe.</p>
+    </form>
+  </div>
+
+  <div id="saveModal" class="modal" hidden>
+    <div class="mbox" role="dialog" aria-label="Save route">
+      <h2 id="saveTitle">Save this route</h2>
+      <label>Route name<input id="saveName" maxlength="60" placeholder="e.g. Sunday coast run"></label>
+      <label class="chk"><input id="savePublic" type="checkbox"><span>Share it publicly so people near the start can find and use it. Your name shows as the creator.</span></label>
+      <p id="saveMsg" class="msg"></p>
+      <button id="saveGo" class="primary">Save</button>
+      <button id="saveCancel" class="outline">Not now</button>
     </div>
   </div>
 
@@ -155,7 +192,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"></script>
-<script src="/config.js?v=10"></script>
-<script src="/app.js?v=10"></script>
+<script src="/config.js?v=11"></script>
+<script src="/app.js?v=11"></script>
 </body>
 </html>
