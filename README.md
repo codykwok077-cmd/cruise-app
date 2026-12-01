@@ -131,6 +131,11 @@ versions (see `public/index.html`).
   cruise or the route has been stable for about 30 seconds). On the home screen, **Use** starts a new cruise
   with that route, including its turn directions. Delete one with the cross. They are not synced between
   devices and are lost if you clear the browser's data.
+- **Nearby places** (magnifier button, **Nearby** tab): popular and nice places within 10 km, each with a
+  photo, a short description and how far it is from you (or from the map centre). Switch between **Popular**
+  and **Nearest**. The organiser can add a place as a stop or a route point; everyone can tap **Show**. Places,
+  photos and descriptions come from Wikipedia (English, CC BY-SA, linked on each card), so only places that
+  have a Wikipedia article and a photo appear, and "popular" means most read on Wikipedia in the last month.
 - **Info**: the organiser sets the date, meet time, end time and details (parking, rules, what to bring).
   Everyone sees it live, and people who join a cruise with details set land on it first. Times are shown
   as entered (local time), so they suit a cruise where everyone is in the same area.

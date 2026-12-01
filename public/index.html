@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.css">
-<link rel="stylesheet" href="/style.css?v=11">
+<link rel="stylesheet" href="/style.css?v=12">
 </head>
 <body>
 <div id="app">
@@ -50,7 +50,6 @@
     </div>
     <div id="hRoutes" class="hpanel" hidden></div>
     <div id="hDiscover" class="hpanel" hidden></div>
-    <p class="ver">Version 11</p>
   </section>
 
   <section id="cruise" class="screen" hidden>
@@ -122,12 +121,16 @@
   </section>
 
   <aside id="searchDrawer" class="drawer" aria-label="Search places">
-    <div class="drawer-head"><b>Search places</b><button id="searchClose" class="mini" aria-label="Close search">✕</button></div>
-    <form id="searchForm" class="searchbox">
-      <input id="searchInput" type="search" placeholder="Cafe, beach, address…" autocomplete="off" enterkeyhint="search" maxlength="120">
-      <button id="searchGo" class="ghost" type="submit">Search</button>
-    </form>
-    <div id="searchResults" class="results"><p class="empty">Look up a place, then tap it to see it on the map. The organiser can add it as a stop or a route point.</p></div>
+    <div class="drawer-head"><b>Places</b><button id="searchClose" class="mini" aria-label="Close">✕</button></div>
+    <div id="drawerTabs" class="seg2 dtabs"><button data-dt="Search" class="on">Search</button><button data-dt="Nearby">Nearby</button></div>
+    <div id="dSearchBox" class="dbox">
+      <form id="searchForm" class="searchbox">
+        <input id="searchInput" type="search" placeholder="Cafe, beach, address…" autocomplete="off" enterkeyhint="search" maxlength="120">
+        <button id="searchGo" class="ghost" type="submit">Search</button>
+      </form>
+      <div id="searchResults" class="results"><p class="empty">Look up a place, then tap it to see it on the map. The organiser can add it as a stop or a route point.</p><button id="goNearby" class="outline" type="button">See popular places near you</button></div>
+    </div>
+    <div id="nearbyBox" class="dbox" hidden></div>
   </aside>
 
   <div id="lightbox" class="lightbox" hidden>
@@ -192,7 +195,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"></script>
-<script src="/config.js?v=11"></script>
-<script src="/app.js?v=11"></script>
+<script src="/config.js?v=12"></script>
+<script src="/app.js?v=12"></script>
 </body>
 </html>

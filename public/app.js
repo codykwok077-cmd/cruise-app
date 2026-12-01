@@ -1488,6 +1488,107 @@ function onListToggle(e) {
   setListed(on, box);
 }
 
+/* ---------- nearby places (popular and nice places around you, from Wikipedia) ---------- */
+const NB = { center: 'me', sort: 'popular', items: null, from: null, busy: false, cache: new Map() };
+const NB_GOOD = /(beach|\bbay\b|cove|\bpark\b|reserve|garden|lookout|look-out|viewpoint|scenic|\blake\b|lagoon|\briver\b|falls|waterfall|gorge|canyon|cliff|\bcave|island|peninsula|headland|\bcape\b|\bhill\b|mountain|\bpeak\b|forest|wetland|nature|national park|marine|lighthouse|jetty|\bpier\b|harbou?r|marina|bridge|\bdam\b|castle|\bfort\b|palace|museum|gallery|\bzoo\b|aquarium|theme park|racetrack|circuit|speedway|market|plaza|monument|memorial|landmark|heritage|historic|tourist|attraction|winery|brewery|distillery|vineyard|resort|golf|stadium|promenade|esplanade|foreshore|boardwalk|trail)/i;
+const NB_BAD = /(suburb|locality|\btown\b|village|\bcity\b|railway|station|school|college|university|hospital|church|cathedral|cemetery|prison|airport|council|electoral|district|parish|hamlet|neighbou?rhood|company|corporation|organi[sz]ation|footballer|politician|singer|album|\bfilm\b|series|\bband\b|person|car park|business park|industrial|shopping)/i;
+async function wiki(params) {
+  const qs = new URLSearchParams(Object.assign({ format: 'json', formatversion: '2', origin: '*' }, params));
+  const r = await fetch('https://en.wikipedia.org/w/api.php?' + qs.toString());
+  if (!r.ok) throw new Error('wiki ' + r.status);
+  return r.json();
+}
+const wikiPages = d => { const p = (d && d.query && d.query.pages) || []; return Array.isArray(p) ? p : Object.values(p); };
+async function fetchNearby(lat, lng) {
+  const key = lat.toFixed(2) + ',' + lng.toFixed(2), hit = NB.cache.get(key);
+  if (hit && Date.now() - hit.t < 600000) return hit.items;
+  const g = await wiki({ action: 'query', list: 'geosearch', gscoord: lat + '|' + lng, gsradius: '10000', gslimit: '100' });
+  const hits = ((g.query || {}).geosearch || []).filter(x => x && x.pageid && isFinite(x.lat) && isFinite(x.lon));
+  if (!hits.length) { NB.cache.set(key, { t: Date.now(), items: [] }); return []; }
+  const where = new Map(hits.map(x => [x.pageid, x]));
+  const d = await wiki({ action: 'query', pageids: hits.slice(0, 50).map(x => x.pageid).join('|'), prop: 'description|pageimages|pageviews', piprop: 'thumbnail', pithumbsize: '480', pilimit: '50', pvipdays: '30' });
+  let list = wikiPages(d).filter(p => p && p.thumbnail && p.thumbnail.source && p.description && NB_GOOD.test(p.description) && !NB_BAD.test(p.description)).map(p => {
+    const w = where.get(p.pageid) || {};
+    const views = Object.values(p.pageviews || {}).reduce((t, v) => t + (+v || 0), 0);
+    return { id: p.pageid, title: String(p.title || '').slice(0, 80), desc: String(p.description).slice(0, 90), img: p.thumbnail.source, lat: w.lat, lng: w.lon, views, text: '', url: 'https://en.wikipedia.org/?curid=' + p.pageid };
+  });
+  list.sort((a, b) => b.views - a.views);
+  list = list.slice(0, 15);
+  if (list.length) {
+    try {
+      const e = await wiki({ action: 'query', pageids: list.map(x => x.id).join('|'), prop: 'extracts', exintro: '1', explaintext: '1', exsentences: '2', exlimit: String(list.length) });
+      const ex = new Map(wikiPages(e).map(p => [p.pageid, String(p.extract || '').trim()]));
+      list.forEach(x => { x.text = (ex.get(x.id) || '').slice(0, 320); });
+    } catch (err) { /* descriptions are a nice extra; the short description still shows */ }
+  }
+  NB.cache.set(key, { t: Date.now(), items: list });
+  return list;
+}
+function nbOrigin() {
+  if (NB.center === 'me' && S.me.has) return { lat: S.me.lat, lng: S.me.lng, label: 'you' };
+  if (map) { const c = map.getCenter(); return { lat: c.lat, lng: c.lng, label: 'the map centre' }; }
+  return null;
+}
+function nbMsg(t) { const m = $('#nbMsg'); if (m) m.textContent = t || ''; }
+function showDrawerTab(name) {
+  $('#dSearchBox').hidden = name !== 'Search'; $('#nearbyBox').hidden = name !== 'Nearby';
+  document.querySelectorAll('#drawerTabs button').forEach(b => b.classList.toggle('on', b.dataset.dt === name));
+  if (name === 'Nearby') { buildNearby(); if (!NB.items && !NB.busy) loadNearby(); }
+}
+function buildNearby() {
+  const el = $('#nearbyBox'); if (el.dataset.built) return; el.dataset.built = '1';
+  const mk = (grp, val, text, on) => h('button', { type: 'button', 'data-v': val, class: on ? 'on' : '', text, onclick: e => {
+    grp.forEach(b => b.classList.toggle('on', b === e.currentTarget));
+    if (grp === cBtns) { NB.center = val; NB.items = null; loadNearby(); } else { NB.sort = val; renderNearby(); }
+  } });
+  const cBtns = [], sBtns = [];
+  cBtns.push(mk(cBtns, 'me', 'Around you', true), mk(cBtns, 'map', 'Map centre', false));
+  sBtns.push(mk(sBtns, 'popular', 'Popular', true), mk(sBtns, 'nearest', 'Nearest', false));
+  el.replaceChildren(
+    h('div', { class: 'nbctl' }, h('div', { class: 'seg2' }, cBtns), h('div', { class: 'seg2' }, sBtns), h('p', { id: 'nbMsg', class: 'msg' })),
+    h('div', { id: 'nbRes', class: 'nbres' }),
+    h('p', { class: 'nbcredit', text: 'Photos and descriptions come from Wikipedia (CC BY-SA). “Popular” means most read on Wikipedia in the last month, so it favours well-known places. Within 10 km.' }));
+}
+async function loadNearby() {
+  if (NB.busy) return;
+  const o = nbOrigin();
+  if (!o) { nbMsg('Open the map first.'); return; }
+  NB.busy = true; NB.from = o; nbMsg('Finding popular places…');
+  try { NB.items = await fetchNearby(o.lat, o.lng); nbMsg(''); }
+  catch (e) { NB.items = null; nbMsg('Couldn’t load places right now. Check your connection and try again.'); }
+  NB.busy = false; renderNearby();
+}
+function placeButtons(lat, lng, title) {
+  const out = [h('button', { class: 'outline sm', text: 'Show', onclick: () => { showSearchMarker(lat, lng); flyTo(lat, lng, 15); if (window.innerWidth < 700) closeSearch(); } })];
+  if (S.isOrg) {
+    out.push(h('button', { class: 'outline sm', text: 'Add as stop', onclick: () => {
+      if (addStop({ lat, lng }, title)) { clearSearchMarker(); toast('Added “' + title + '” as a stop'); flyTo(lat, lng, 15); if (window.innerWidth < 700) closeSearch(); }
+    } }));
+    out.push(h('button', { class: 'outline sm', text: 'Add to route', onclick: () => {
+      addPoint({ lat, lng }); clearSearchMarker(); toast('Added to the route'); flyTo(lat, lng, 15); if (window.innerWidth < 700) closeSearch();
+    } }));
+  }
+  return out;
+}
+function renderNearby() {
+  const box = $('#nbRes'); if (!box) return;
+  box.replaceChildren();
+  if (!NB.items || !NB.from) return;
+  if (!NB.items.length) { box.append(h('p', { class: 'empty', text: 'No well-known places with photos within 10 km. Pan the map and choose “Map centre”, or try the Search tab.' })); return; }
+  const o = NB.from;
+  const list = NB.items.map(it => ({ it, d: hav(o.lat, o.lng, it.lat, it.lng) }));
+  list.sort(NB.sort === 'nearest' ? (a, b) => a.d - b.d : (a, b) => b.it.views - a.it.views);
+  list.forEach(({ it, d }) => {
+    box.append(h('div', { class: 'ncard' },
+      h('div', { class: 'nphoto' }, h('img', { src: it.img, alt: it.title, loading: 'lazy', referrerpolicy: 'no-referrer' })),
+      h('div', { class: 'nbody' },
+        h('b', { text: it.title }), h('span', { class: 'ncat', text: it.desc }),
+        h('span', { class: 'ndist', text: fmtKm(d) + ' from ' + o.label }),
+        it.text || it.desc ? h('p', { class: 'ntext', text: it.text || it.desc }) : null,
+        h('div', { class: 'nacts' }, placeButtons(it.lat, it.lng, it.title), h('a', { class: 'wlink', href: it.url, target: '_blank', rel: 'noopener', text: 'Wikipedia' })))));
+  });
+}
+
 /* ---------- wiring ---------- */
 $('#startBtn').addEventListener('click', () => startCruise());
 $('#joinBtn').addEventListener('click', () => joinCruise());
@@ -1534,6 +1635,8 @@ $('#navMute').addEventListener('click', () => setVoice(!S.voice));
 $('#handle').addEventListener('click', () => $('#sheet').classList.toggle('collapsed'));
 $('#searchBtn').addEventListener('click', () => { $('#searchDrawer').classList.contains('open') ? closeSearch() : openSearch(); });
 $('#searchClose').addEventListener('click', closeSearch);
+$('#drawerTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.dt) showDrawerTab(b.dataset.dt); });
+$('#goNearby').addEventListener('click', () => showDrawerTab('Nearby'));
 $('#searchForm').addEventListener('submit', e => { e.preventDefault(); runSearch($('#searchInput').value); });
 $('#photoInput').addEventListener('change', e => { const f = e.target.files; if (f && f.length) uploadPhotos(f); e.target.value = ''; });
 $('#cameraInput').addEventListener('change', e => { const f = e.target.files; if (f && f.length) uploadPhotos(f); e.target.value = ''; });
